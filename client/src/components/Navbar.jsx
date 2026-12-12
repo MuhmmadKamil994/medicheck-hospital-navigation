@@ -82,7 +82,7 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="mc-btn text-[13.5px] font-semibold text-ink px-3 py-[9px] rounded-lg hover:bg-sand"
+                className="mc-btn text-[13.5px] font-bold text-paper bg-ink px-[22px] py-[10px] rounded-[9px] hover:bg-ink-deep"
               >
                 Login
               </Link>
