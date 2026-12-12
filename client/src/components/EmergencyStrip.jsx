@@ -1,16 +1,17 @@
 /**
- * Thin top strip — the medical-safety banner from the mockup.
- * Present on every page: emergencies must never wait for triage.
+ * Emergency strip — present on every page.
+ * Red is reserved for emergencies only in the medical theme.
  */
 export default function EmergencyStrip() {
   return (
-    <div className="no-print bg-ink text-[#F3EFE6] text-[12.5px] px-7 py-[9px] flex justify-center items-center gap-2 text-center">
+    <div className="no-print bg-urgency-red text-white text-[13px] font-semibold px-7 py-[9px] flex justify-center items-center gap-2.5 text-center">
+      <span className="mc-live-dot" aria-hidden="true" />
       <span>
         Medical emergency? Call{' '}
-        <a href="tel:1122" className="mc-link font-extrabold text-sm text-[#FF6B5E] hover:underline">
-          1122
+        <a href="tel:1122" className="font-extrabold text-[15px] underline underline-offset-2 hover:opacity-85">
+          Rescue 1122
         </a>{' '}
-        <b className="text-white">now</b> — this tool gives guidance only, never a diagnosis.
+        now — do not wait for an online check.
       </span>
     </div>
   );

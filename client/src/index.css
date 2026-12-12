@@ -2,44 +2,107 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- MediCheck base ---------- */
+/* ---------- MediCheck medical theme base ---------- */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-[#DDD6C6] text-ink font-sans antialiased;
+  @apply text-ink font-sans antialiased;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(20, 163, 161, 0.16), transparent 60%),
+    radial-gradient(800px 480px at -10% 20%, rgba(11, 79, 108, 0.12), transparent 60%),
+    linear-gradient(180deg, #eef7f6 0%, #e2efed 100%);
+  min-height: 100vh;
 }
 
 /* Accessible focus everywhere */
 :focus-visible {
-  outline: 2px solid #b07818;
+  outline: 2px solid #0e7c7b;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* ---------- Medical background pattern (soft crosses) ---------- */
+.mc-medical-bg {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(20, 163, 161, 0.18), transparent 42%),
+    radial-gradient(circle at 85% 10%, rgba(11, 79, 108, 0.14), transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M32 24h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%230E7C7B' fill-opacity='0.055'/%3E%3C/svg%3E");
+}
+.mc-hero-bg {
+  background:
+    linear-gradient(115deg, rgba(242, 250, 249, 0.96) 0%, rgba(230, 244, 243, 0.88) 52%, rgba(11, 79, 108, 0.30) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M32 24h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%230E7C7B' fill-opacity='0.07'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #f2faf9 0%, #d9efec 100%);
+}
+.mc-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- Animations ---------- */
+@keyframes mc-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mc-fade-up { animation: mc-fade-up 0.7s ease both; }
+.mc-fade-up-1 { animation: mc-fade-up 0.7s ease 0.08s both; }
+.mc-fade-up-2 { animation: mc-fade-up 0.7s ease 0.16s both; }
+.mc-fade-up-3 { animation: mc-fade-up 0.7s ease 0.24s both; }
+
+@keyframes mc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.mc-float { animation: mc-float 5s ease-in-out infinite; }
+
+@keyframes mc-ecg {
+  to { stroke-dashoffset: -320; }
+}
+.mc-ecg-line {
+  stroke-dasharray: 320;
+  animation: mc-ecg 3.2s linear infinite;
+}
+
+@keyframes mc-pop {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mc-pop { animation: mc-pop 0.35s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-fade-up, .mc-fade-up-1, .mc-fade-up-2, .mc-fade-up-3,
+  .mc-float, .mc-ecg-line, .mc-pop, .mc-pulse, .mc-live-dot {
+    animation: none !important;
+  }
+  html { scroll-behavior: auto; }
 }
 
 /* ---------- Triage slip: tear-off perforation edges ---------- */
 .slip-perf {
   background-color: #fff;
   background-image:
-    radial-gradient(circle at 50% 50%, #faf7f1 5px, rgba(0, 0, 0, 0) 6px),
-    radial-gradient(circle at 50% 50%, #faf7f1 5px, rgba(0, 0, 0, 0) 6px);
+    radial-gradient(circle at 50% 50%, #eef7f6 5px, rgba(0, 0, 0, 0) 6px),
+    radial-gradient(circle at 50% 50%, #eef7f6 5px, rgba(0, 0, 0, 0) 6px);
   background-size: 16px 22px;
   background-position: -8px 8px, calc(100% + 8px) 8px;
   background-repeat: repeat-y;
 }
 
-/* ---------- Rubber stamp ---------- */
+/* ---------- Urgency stamp ---------- */
 .stamp {
   display: inline-block;
   border: 4px double currentColor;
   font-weight: 800;
   letter-spacing: 2.5px;
   padding: 9px 22px;
-  transform: rotate(-5deg);
-  border-radius: 5px;
+  transform: rotate(-4deg);
+  border-radius: 10px;
   text-transform: uppercase;
-  opacity: 0.94;
+  opacity: 0.96;
+  animation: mc-pop 0.4s ease both;
 }
 
 /* ---------- Map "you are here" pulse ---------- */
@@ -54,16 +117,16 @@ body {
   transform-box: fill-box;
 }
 
-/* ---------- Skeleton shimmer (loading slip) ---------- */
+/* ---------- Skeleton shimmer ---------- */
 @keyframes mc-shimmer {
   0% { background-position: -400px 0; }
   100% { background-position: 400px 0; }
 }
 .mc-shimmer {
-  background: linear-gradient(90deg, #f1ece0 25%, #faf7f1 50%, #f1ece0 75%);
+  background: linear-gradient(90deg, #e6f4f3 25%, #f2faf9 50%, #e6f4f3 75%);
   background-size: 800px 100%;
   animation: mc-shimmer 1.4s infinite linear;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 /* ---------- Spinner ---------- */
@@ -73,106 +136,102 @@ body {
 .mc-spinner {
   width: 18px;
   height: 18px;
-  border: 2.5px solid rgba(250, 247, 241, 0.35);
-  border-top-color: #faf7f1;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
   border-radius: 50%;
   animation: mc-spin 0.7s linear infinite;
   display: inline-block;
   vertical-align: -3px;
 }
 
-/* ---------- Live ticker dot ---------- */
+/* ---------- Live / emergency dot ---------- */
 @keyframes mc-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.82); }
 }
 .mc-live-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 8px #4ade80;
-  animation: mc-blink 2s infinite;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+  animation: mc-blink 1.6s infinite;
+  display: inline-block;
 }
 
-/* ---------- Micro-interactions (150–250ms everywhere) ---------- */
+/* ---------- Micro-interactions ---------- */
 .mc-btn {
   transition: background-color 200ms ease, color 200ms ease,
     border-color 200ms ease, box-shadow 200ms ease, transform 150ms ease;
 }
-.mc-btn:active {
-  transform: translateY(1px);
-}
+.mc-btn:hover { transform: translateY(-1px); }
+.mc-btn:active { transform: translateY(1px); }
 .mc-link {
   transition: color 200ms ease, border-color 200ms ease;
 }
 .mc-card-hover {
-  transition: box-shadow 200ms ease, border-color 200ms ease,
-    transform 200ms ease;
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
 }
 .mc-card-hover:hover {
-  box-shadow: 0 6px 20px rgba(27, 42, 65, 0.12);
+  box-shadow: 0 14px 34px rgba(11, 79, 108, 0.16);
+  transform: translateY(-4px);
+  border-color: #bfe3e0;
 }
 
-/* ---------- Complete button/link primitives (Phase 4b) ---------- */
+/* ---------- Button/link primitives ---------- */
 @layer components {
   .mc-btn {
-    @apply inline-block bg-ink text-paper font-bold text-[14px] rounded-[10px] px-6 py-3.5 text-center cursor-pointer;
+    @apply inline-block bg-amber text-white font-bold text-[14px] rounded-xl px-6 py-3.5 text-center cursor-pointer shadow-card;
   }
   .mc-btn:hover {
-    @apply bg-ink-deep;
+    @apply bg-ink;
   }
   .mc-btn-ghost {
-    @apply inline-block bg-white text-ink font-bold text-[14px] rounded-[10px] px-6 py-3.5 text-center cursor-pointer border-[1.5px] border-line;
+    @apply inline-block bg-white text-ink font-bold text-[14px] rounded-xl px-6 py-3.5 text-center cursor-pointer border-2 border-amber;
   }
   .mc-btn-ghost:hover {
-    @apply border-ink;
+    @apply bg-sand;
   }
   .mc-link {
-    @apply text-amber font-bold hover:text-[#9A6514] hover:underline cursor-pointer;
+    @apply text-amber font-bold hover:text-ink hover:underline cursor-pointer;
+  }
+  .kicker {
+    @apply text-[11.5px] font-extrabold tracking-[2.6px] text-amber mb-3 flex items-center gap-[10px] uppercase;
   }
 }
 
-/* ---------- Leaflet pins (divIcon, no image assets needed) ---------- */
-.mc-leaflet-pin {
-  background: none;
-  border: none;
-}
+/* ---------- Leaflet pins ---------- */
+.mc-leaflet-pin { background: none; border: none; }
 .mc-pin {
   display: block;
   width: 22px;
   height: 22px;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  background: #1b2a41;
-  border: 2.5px solid #faf7f1;
-  box-shadow: 0 2px 8px rgba(27, 42, 65, 0.4);
+  background: #0e7c7b;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(11, 79, 108, 0.4);
   transition: transform 200ms ease, background-color 200ms ease;
 }
 .mc-pin.sel {
-  background: #b07818;
+  background: #d92d20;
   transform: rotate(-45deg) scale(1.3);
 }
-.mc-you {
-  position: relative;
-  display: block;
-  width: 16px;
-  height: 16px;
-}
+.mc-you { position: relative; display: block; width: 16px; height: 16px; }
 .mc-you::after {
   content: '';
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: #1b2a41;
-  border: 2px solid #faf7f1;
-  box-shadow: 0 1px 6px rgba(27, 42, 65, 0.5);
+  background: #0b4f6c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(11, 79, 108, 0.5);
 }
 .mc-you-pulse {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid #1b2a41;
+  border: 2px solid #0e7c7b;
   animation: mc-you-ping 2s ease-out infinite;
 }
 @keyframes mc-you-ping {
@@ -182,28 +241,18 @@ body {
 }
 .leaflet-container {
   font-family: Inter, system-ui, sans-serif;
-  background: #e9e3d3;
+  background: #e6f4f3;
 }
 
 /* ---------- Print: triage report prints cleanly ---------- */
 @media print {
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: #fff !important;
-  }
-  .shadow-page {
-    box-shadow: none !important;
-  }
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .shadow-page { box-shadow: none !important; }
   .print-slip {
     max-width: 100% !important;
-    border: 1.5px solid #b9ae93 !important;
+    border: 1.5px solid #bfe3e0 !important;
   }
-}
-
-@media print {
-  /* Modals become inline so the slip prints without the dark overlay */
   div.fixed.inset-0 {
     position: static !important;
     background: none !important;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const QUICK_CHIPS = ['Fever', 'Body aches', 'Sore throat', 'Chest pain', 'Dizziness', 'Headache'];
+const QUICK_CHIPS = ['Fever', 'Body aches', 'Sore throat', 'Chest pain', 'Dizziness', 'Headache', 'Cough', 'Vomiting'];
 const SEVERITIES = ['mild', 'moderate', 'severe'];
 const DURATIONS = ['Today', '2–3 days', 'A week+'];
 
@@ -8,8 +8,8 @@ const splitSymptoms = (text) =>
   text.split(',').map((s) => s.trim()).filter(Boolean);
 
 /**
- * Left panel of the triage console: free-text symptoms + quick chips,
- * severity segmented control, duration pills, and the Analyze button.
+ * Symptom check card: free-text symptoms + quick chips,
+ * severity segmented control, duration pills, Analyze button.
  * Calls onAnalyze({ symptoms, severity, duration }) — parent owns the API call.
  */
 export default function SymptomForm({ onAnalyze, loading }) {
@@ -41,23 +41,30 @@ export default function SymptomForm({ onAnalyze, loading }) {
   return (
     <form
       onSubmit={submit}
-      className="bg-white border border-line rounded-[14px] p-[26px]"
+      className="mc-glass border border-amber-line rounded-[20px] p-[26px] shadow-card"
       noValidate
     >
-      <div className="text-[11px] font-extrabold tracking-[1.8px] text-faint mb-[10px]">
-        STEP 1 — SYMPTOMS
+      <div className="flex items-center gap-2.5 mb-1">
+        <span className="w-9 h-9 rounded-[10px] bg-sand grid place-items-center text-amber" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+        </span>
+        <h2 className="text-[19px] font-extrabold text-ink-deep">Check your symptoms</h2>
       </div>
-      <label htmlFor="symptoms-input" className="text-sm font-bold block mb-[10px]">
-        Describe what you&apos;re feeling
+      <p className="text-[13.5px] text-muted mb-5">
+        Type how you feel, or tap the common symptoms below.
+      </p>
+
+      <label htmlFor="symptoms-input" className="text-sm font-bold block mb-[10px] text-ink-deep">
+        What are you feeling?
       </label>
       <textarea
         id="symptoms-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="e.g. fever, chest pain, dizziness"
+        placeholder="e.g. fever, body aches and headache since yesterday"
         rows={3}
-        className={`w-full border-[1.5px] rounded-[10px] px-[15px] py-[13px] text-[14.5px] bg-[#FDFCF9] text-ink outline-none resize-none placeholder:text-faint/70 focus:border-ink transition-colors duration-200 ${
-          showEmptyError ? 'border-urgency-red' : 'border-[#D8CFB8]'
+        className={`w-full border-2 rounded-xl px-[15px] py-[13px] text-[15px] bg-white text-ink outline-none resize-none placeholder:text-faint/80 focus:border-amber transition-colors duration-200 ${
+          showEmptyError ? 'border-urgency-red' : 'border-line'
         }`}
       />
       {showEmptyError && (
@@ -75,33 +82,23 @@ export default function SymptomForm({ onAnalyze, loading }) {
               type="button"
               onClick={() => toggleChip(chip)}
               aria-pressed={on}
-              className={`mc-btn text-[12.5px] font-semibold px-[15px] py-2 rounded-full border-[1.5px] ${
+              className={`mc-btn text-[13px] font-semibold px-[15px] py-2 rounded-full border-[1.5px] shadow-none ${
                 on
-                  ? 'bg-ink text-white border-ink'
-                  : 'border-[#D8CFB8] bg-white text-[#3D4C66] hover:border-ink'
+                  ? 'bg-amber text-white border-amber'
+                  : 'border-line bg-cream text-ink hover:border-amber'
               }`}
             >
               {chip}
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => document.getElementById('symptoms-input')?.focus()}
-          className="mc-btn text-[12.5px] font-semibold px-[15px] py-2 rounded-full border-[1.5px] border-dashed border-[#D8CFB8] text-muted hover:border-ink hover:text-ink"
-        >
-          + Add
-        </button>
       </div>
 
-      <div className="text-[11px] font-extrabold tracking-[1.8px] text-faint mb-[10px]">
-        STEP 2 — TWO QUICK QUESTIONS
-      </div>
-      <span className="text-sm font-bold block mb-[10px]" id="severity-label">
+      <span className="text-sm font-bold block mb-[10px] text-ink-deep" id="severity-label">
         How bad is it?
       </span>
       <div
-        className="flex bg-sand rounded-[10px] p-1 gap-1 mb-5"
+        className="flex bg-sand rounded-xl p-1 gap-1 mb-5"
         role="group"
         aria-labelledby="severity-label"
       >
@@ -111,10 +108,12 @@ export default function SymptomForm({ onAnalyze, loading }) {
             type="button"
             onClick={() => setSeverity(s)}
             aria-pressed={severity === s}
-            className={`mc-btn flex-1 text-center text-[13px] font-semibold py-[9px] rounded-[7px] capitalize ${
+            className={`mc-btn flex-1 text-center text-[13.5px] font-bold py-[10px] rounded-[9px] capitalize shadow-none ${
               severity === s
-                ? 'bg-white text-ink shadow-card'
-                : 'text-muted hover:text-ink'
+                ? s === 'severe'
+                  ? 'bg-urgency-red text-white'
+                  : 'bg-ink text-white'
+                : 'bg-transparent text-muted hover:text-ink'
             }`}
           >
             {s}
@@ -122,7 +121,7 @@ export default function SymptomForm({ onAnalyze, loading }) {
         ))}
       </div>
 
-      <span className="text-sm font-bold block mb-[10px]" id="duration-label">
+      <span className="text-sm font-bold block mb-[10px] text-ink-deep" id="duration-label">
         Since when?
       </span>
       <div className="flex flex-wrap gap-2 mb-6" role="group" aria-labelledby="duration-label">
@@ -132,10 +131,10 @@ export default function SymptomForm({ onAnalyze, loading }) {
             type="button"
             onClick={() => setDuration(d)}
             aria-pressed={duration === d}
-            className={`mc-btn text-[12.5px] font-semibold px-[14px] py-2 rounded-lg border-[1.5px] ${
+            className={`mc-btn text-[13px] font-semibold px-[15px] py-2 rounded-[10px] border-[1.5px] shadow-none ${
               duration === d
-                ? 'border-amber text-amber bg-amber-wash'
-                : 'border-[#D8CFB8] text-[#3D4C66] hover:border-ink'
+                ? 'border-amber text-amber bg-sand'
+                : 'border-line bg-white text-ink hover:border-amber'
             }`}
           >
             {d}
@@ -146,20 +145,22 @@ export default function SymptomForm({ onAnalyze, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="mc-btn w-full bg-ink text-paper rounded-[10px] p-[15px] text-[15px] font-bold hover:bg-ink-deep disabled:opacity-70 disabled:cursor-not-allowed"
+        className="mc-btn w-full bg-amber text-white rounded-xl p-[15px] text-[16px] font-extrabold hover:bg-ink disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {loading ? (
           <span>
-            <span className="mc-spinner" aria-hidden="true" />{' '}
-            Analyzing…
+            <span className="mc-spinner" aria-hidden="true" /> Analyzing…
           </span>
         ) : (
-          'Analyze my symptoms'
+          'Analyze my symptoms →'
         )}
-        <small className="block font-normal text-[11.5px] text-[#B9C2D4] mt-1">
-          AI triage · takes about 5 seconds
+        <small className="block font-normal text-[11.5px] text-white/80 mt-1">
+          AI triage · takes about 5 seconds · no signup needed
         </small>
       </button>
+      <p className="text-[12px] text-faint text-center mt-3">
+        Automated guidance only — not a medical diagnosis.
+      </p>
     </form>
   );
 }
