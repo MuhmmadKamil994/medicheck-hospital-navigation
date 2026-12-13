@@ -27,11 +27,19 @@ export function AdminProvider({ children }) {
           setAdminToken(t);
           setAdmin({ role: 'superadmin', totalUsers: data.total });
         }
-      } catch {
-        localStorage.removeItem(ADMIN_TOKEN_KEY);
-        if (!cancelled) {
-          setAdminToken(null);
-          setAdmin(null);
+      } catch (err) {
+        // Only 401/403 means the token is dead. Network errors / a
+        // sleeping server keep the token for the next load.
+        const status = err && err.response && err.response.status;
+        if (status === 401 || status === 403) {
+          localStorage.removeItem(ADMIN_TOKEN_KEY);
+          if (!cancelled) {
+            setAdminToken(null);
+            setAdmin(null);
+          }
+        } else if (!cancelled) {
+          setAdminToken(t);
+          setAdmin({ role: 'superadmin' });
         }
       } finally {
         if (!cancelled) setInitialising(false);

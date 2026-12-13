@@ -20,11 +20,14 @@ const appointmentSchema = new mongoose.Schema({
     type: Date,
     required: [true, 'Appointment date is required'],
     validate: {
-      // Compare against start of today so same-day bookings are allowed
+      // Only guard new bookings. Re-validating on every save made admin
+      // status updates on past-dated appointments fail with a raw 500.
+      // The precise "slot has passed" check (date + time, Pakistan time)
+      // lives in appointmentController.book; this is a coarse backstop
+      // that allows for the UTC/PKT date difference.
       validator: function (d) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return d >= today;
+        if (!this.isNew) return true;
+        return d.getTime() >= Date.now() - 36 * 60 * 60 * 1000;
       },
       message: 'Appointment date must not be in the past',
     },
@@ -56,5 +59,15 @@ const appointmentSchema = new mongoose.Schema({
 // Fast lookups for "my upcoming appointments" and "hospital's schedule"
 appointmentSchema.index({ userId: 1, appointmentDate: 1 });
 appointmentSchema.index({ hospitalId: 1, appointmentDate: 1 });
+
+// No double-booking: one active (pending/confirmed) appointment per
+// hospital + date + time slot. Cancelled bookings do not block the slot.
+appointmentSchema.index(
+  { hospitalId: 1, appointmentDate: 1, appointmentTime: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ['pending', 'confirmed'] } },
+  }
+);
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

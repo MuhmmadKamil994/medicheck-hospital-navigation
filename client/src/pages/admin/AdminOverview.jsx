@@ -43,6 +43,9 @@ const rowBtnDanger =
 export default function AdminOverview({ tab, setTab, search, setSearch }) {
   const [hospitals, setHospitals] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  // Unfiltered copy for KPI counts — the table list above is replaced by
+  // the status filter, which used to corrupt pending/today numbers.
+  const [allAppointments, setAllAppointments] = useState([]);
   const [users, setUsers] = useState([]);
   const [usersPage, setUsersPage] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -65,6 +68,7 @@ export default function AdminOverview({ tab, setTab, search, setSearch }) {
       ]);
       setHospitals(hRes.data.hospitals || []);
       setAppointments(aRes.data.appointments || []);
+      setAllAppointments(aRes.data.appointments || []);
       setUsers(uRes.data.users || []);
       setUsersPage({ page: uRes.data.page || 1, totalPages: uRes.data.totalPages || 1, total: uRes.data.total || 0 });
     } catch (err) {
@@ -114,6 +118,7 @@ export default function AdminOverview({ tab, setTab, search, setSearch }) {
     try {
       await adminApi.patch(`/api/admin/appointments/${id}`, { status });
       setAppointments((prev) => prev.map((a) => (a.appointmentId === id ? { ...a, status } : a)));
+      setAllAppointments((prev) => prev.map((a) => (a.appointmentId === id ? { ...a, status } : a)));
       setBanner({ type: 'ok', text: `Appointment ${status}.` });
     } catch (err) {
       // Surface the backend's 400 transition message verbatim, e.g.
@@ -157,12 +162,12 @@ export default function AdminOverview({ tab, setTab, search, setSearch }) {
   }
 
   // ---- derived -----------------------------------------------------------
-  const pendingAppts = useMemo(() => appointments.filter((a) => a.status === 'pending'), [appointments]);
+  const pendingAppts = useMemo(() => allAppointments.filter((a) => a.status === 'pending'), [allAppointments]);
   const inactiveHospitals = useMemo(() => hospitals.filter((h) => !h.availabilityStatus), [hospitals]);
   const todayCount = useMemo(() => {
     const t = formatDate(new Date());
-    return appointments.filter((a) => formatDate(a.appointmentDate) === t).length;
-  }, [appointments]);
+    return allAppointments.filter((a) => formatDate(a.appointmentDate) === t).length;
+  }, [allAppointments]);
 
   const q = search.trim().toLowerCase();
   const filteredHospitals = hospitals.filter(

@@ -58,9 +58,14 @@ export function AuthProvider({ children }) {
       try {
         const { data } = await api.get('/api/auth/me');
         setUser(data.user);
-      } catch {
-        // Token invalid/expired (or server unreachable) — drop it silently.
-        logout();
+      } catch (err) {
+        // Only an auth rejection (401/403) means the token is dead. A
+        // network error or a sleeping free-tier server must not log the
+        // user out — keep the token so the next load can restore it.
+        const status = err && err.response && err.response.status;
+        if (status === 401 || status === 403) {
+          logout();
+        }
       } finally {
         setInitialising(false);
       }

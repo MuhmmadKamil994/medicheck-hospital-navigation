@@ -40,14 +40,60 @@ const book = asyncHandler(async (req, res) => {
     });
   }
 
-  const appointment = await Appointment.create({
-    userId: req.user.id,
+  // Normalise the date to UTC midnight so the same calendar day always
+  // stores identically (the client sends YYYY-MM-DD). The slot time is
+  // Pakistan local time (UTC+5, no DST), so convert it to a real instant
+  // before comparing with "now" — the server itself may run in UTC.
+  const dateOnly = String(appointmentDate).slice(0, 10);
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  const [hour, minute] = String(appointmentTime).split(':').map(Number);
+  if (!year || !month || !day || Number.isNaN(hour) || Number.isNaN(minute)) {
+    return res.status(400).json({ success: false, message: 'Invalid appointment date or time' });
+  }
+  const slotInstant = Date.UTC(year, month - 1, day, hour - 5, minute);
+  if (slotInstant <= Date.now()) {
+    return res.status(400).json({
+      success: false,
+      message: 'Appointment time has already passed. Please choose a future time slot.',
+    });
+  }
+  const storedDate = new Date(Date.UTC(year, month - 1, day));
+
+  // One active booking per hospital per slot. Cancelled appointments free
+  // the slot again, so they are excluded here (and in the model's partial
+  // unique index, which guards against two simultaneous requests).
+  const clash = await Appointment.findOne({
     hospitalId: hospital._id,
-    appointmentDate: new Date(appointmentDate),
+    appointmentDate: storedDate,
     appointmentTime,
-    status: 'pending',
-    reminderSent: false,
-  });
+    status: { $in: ['pending', 'confirmed'] },
+  }).lean();
+  if (clash) {
+    return res.status(409).json({
+      success: false,
+      message: 'This time slot is already booked at this hospital. Please choose another time.',
+    });
+  }
+
+  let appointment;
+  try {
+    appointment = await Appointment.create({
+      userId: req.user.id,
+      hospitalId: hospital._id,
+      appointmentDate: storedDate,
+      appointmentTime,
+      status: 'pending',
+      reminderSent: false,
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'This time slot is already booked at this hospital. Please choose another time.',
+      });
+    }
+    throw err;
+  }
 
   // Confirmation SMS — best effort, never blocks the 201 (SDD 4.3).
   let sms = { sent: false, mode: smsService.SMS_PROVIDER };
