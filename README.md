@@ -44,7 +44,7 @@ So I built this web app to solve that problem.
 ## Live demo
 
 - Backend API: https://medicheck-api-ay1i.onrender.com (`/api/health` to check status)
-- Frontend: *(Vercel URL to be added)*
+- Frontend: https://medicheck-hospital-navigation-sigma.vercel.app
 
 Note: the free Render tier sleeps after 15 minutes of inactivity, so the first request can take 30–50 seconds.
 
