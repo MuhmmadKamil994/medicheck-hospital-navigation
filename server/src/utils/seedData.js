@@ -137,12 +137,22 @@ async function seedAdminIfConfigured() {
   if (!email || !password) {
     return { seeded: false, reason: 'SEED_ADMIN_EMAIL/PASSWORD not set' };
   }
+  if (password.length < 8) {
+    throw new Error('SEED_ADMIN_PASSWORD must be at least 8 characters');
+  }
+  // If this exact admin already exists, treat the env vars as a one-time
+  // password reset (the operator controls the deployment, so this is the
+  // recovery path when the seeded password is mistyped or forgotten).
+  // Delete the SEED_ADMIN_* vars after use, as the boot log says.
+  const existingAdmin = await Admin.findOne({ email });
+  if (existingAdmin) {
+    existingAdmin.passwordHash = await bcrypt.hash(password, 10);
+    await existingAdmin.save();
+    return { seeded: true, email, reason: 'admin password reset from env vars' };
+  }
   const existing = await Admin.countDocuments();
   if (existing > 0) {
     return { seeded: false, reason: `${existing} admin(s) already present` };
-  }
-  if (password.length < 8) {
-    throw new Error('SEED_ADMIN_PASSWORD must be at least 8 characters');
   }
   const username = email.split('@')[0].slice(0, 50) || 'admin';
   const passwordHash = await bcrypt.hash(password, 10);

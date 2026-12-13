@@ -9,6 +9,10 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+// Render sits behind one proxy hop; without this, express-rate-limit
+// cannot identify users correctly (ERR_ERL_UNEXPECTED_X_FORWARDED_FOR).
+app.set('trust proxy', 1);
+
 // --- security stack (SDD 3.3) ---
 app.use(helmet()); // secure HTTP headers incl. basic CSP
 // Production: set CORS_ORIGIN to the frontend URL(s), comma-separated
