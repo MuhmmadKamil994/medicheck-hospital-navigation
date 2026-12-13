@@ -1,80 +1,118 @@
-##What is this project
+# MediCheck — Hospital Navigation & AI Symptom Triage
 
-This is my final year project for BS Information Technology. 
-The idea came from a real problem i noticed around me. 
-When people feel sick they dont know if they should go 
-to emergency room or just see a normal doctor. Also 
-finding a nearby hospital that accepts your insurance 
-is very difficult in Pakistan.
+This is my final year project for BS Information Technology (The Islamia University of Bahawalpur, session 2023–2027).
+Supervisor: Mr Abdul Karim Nawaz.
 
-So i built this web app to solve that problem.
+The idea came from a real problem I noticed around me. When people feel sick, they don't know if they should go to the emergency room or just see a normal doctor. Finding a nearby hospital that accepts their insurance is also very difficult in Pakistan.
+
+So I built this web app to solve that problem.
 
 ## How it works
 
-User opens the app and enters their symptoms like 
-fever, headache, chest pain etc. The app uses AI to 
-analyze those symptoms and tells the user what condition 
-they might have. It also tells them how serious it is 
-in three levels:
+1. The user enters their symptoms, like fever, headache or chest pain. This works even without login (guest mode).
+2. The app uses AI (Google Gemini) to analyse the symptoms and suggests possible conditions, with one of three urgency levels:
+   - 🔴 **Emergency** — go to the emergency room immediately
+   - 🟡 **Semi-urgent** — see a doctor within 24 hours
+   - 🟢 **Routine** — book a normal GP appointment
+3. The app then shows nearby hospitals on an interactive map. The user can filter by distance, specialty, insurance provider and open-now status, and see the route to the hospital.
+4. The user can book an appointment directly from the app and gets a token confirmation. A reminder system runs every 30 minutes.
 
-- Red: Go to Emergency Room immediately
-- Yellow: See a doctor within 24 hours  
-- Green: Book a normal GP appointment
+> ⚠️ MediCheck gives AI guidance only. It is not a replacement for a doctor. In an emergency, call Rescue 1122.
 
-After that the app shows nearby hospitals and clinics 
-on a Google Map. User can filter by distance, specialty, 
-insurance provider and whether the hospital is open right 
-now. They can also book an appointment directly from the app.
+## Main features
 
-## Main Features
+- AI symptom checker with guided questions and urgency levels (guest + logged-in)
+- Interactive hospital map (Leaflet + OpenStreetMap) with distance / specialty / insurance / open-now filters and route overlay
+- Online appointment booking with time slots and token confirmation — double-booking protection (one active booking per hospital slot) and past-time slots are rejected
+- Insurance compatibility checker (Sehat Card, private insurance, self-pay)
+- User dashboard with health timeline and upcoming appointment
+- Admin console: KPIs, hospital add/edit/delete, appointment confirm/cancel, user management
+- Secure authentication (JWT), rate limiting, helmet security headers, input validation on every route
+- 8 Bahawalpur hospitals auto-seeded on first boot
 
-- Symptom input form with guided questions
-- AI based condition suggestions with urgency levels
-- Interactive hospital map with filters
-- Online appointment booking
-- Insurance compatibility checker
-- User dashboard with appointment history
+## Tech stack
 
-## Tech Stack
+- **Frontend:** React + Vite + Tailwind CSS
+- **Backend:** Node.js + Express
+- **Database:** MongoDB (Atlas)
+- **AI:** Google Gemini API
+- **Map:** Leaflet + OpenStreetMap (routing via OSRM, geocoding via Nominatim)
+- **Authentication:** JWT (separate user and admin tokens), bcrypt password hashing
+- **SMS:** demo mode (simulated; pluggable provider)
+- **Hosting:** Render (backend) + Vercel (frontend)
 
-- Frontend: React.js with Tailwind CSS
-- Backend: Node.js and Express.js
-- Database: Mogodb
-- AI Integration: OpenAI API
-- Map: Google Maps API
-- Authentication: JWT
-- Notifications: Twilio SMS
+## Live demo
+
+- Backend API: https://medicheck-api-ay1i.onrender.com (`/api/health` to check status)
+- Frontend: *(Vercel URL to be added)*
+
+Note: the free Render tier sleeps after 15 minutes of inactivity, so the first request can take 30–50 seconds.
 
 ## How to run locally
 
-First clone the repo:
-git clone https://github.com/MuhammadKamil994/medicheck-hospital-navigation
+Clone the repo:
 
-Then setup backend:
+```bash
+git clone https://github.com/MuhmmadKamil994/medicheck-hospital-navigation
+```
+
+Backend:
+
+```bash
 cd server
 npm install
-create .env file and add your keys
-npm start
+```
 
-Then setup frontend:
+Create a `.env` file in `server/` with:
+
+```
+MONGODB_URI=your_mongodb_atlas_connection_string
+GEMINI_API_KEY=your_gemini_key
+JWT_SECRET=a_long_random_secret
+SMS_PROVIDER=demo
+ENABLE_REMINDERS=true
+SEED_ON_BOOT=true
+```
+
+Then start it:
+
+```bash
+npm start
+```
+
+Frontend (in a second terminal):
+
+```bash
 cd client
 npm install
 npm run dev
+```
 
-Open browser and go to:
-http://localhost:5173
+Set `VITE_API_URL` in `client/.env` to your backend URL (for local development, `http://localhost:5000`).
 
-## Project Status
+## Admin account
 
-Currently under development as final year project.
-Basic UI and authentication are done. AI integration 
-and map features are in progress.
+Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` as environment variables and deploy once — the admin account is created on boot. Delete both variables afterwards.
 
-## Student Info
+## Deployment
 
-Name: Muhammad Kamil
-Roll Number: S23BINFT1M01144
-Department: Information Technology
-University: The Islamia University of Bahawalpur, Bahawalpur
-Session: 2023-2027
-Supervisor: Mr Karim Nawaz sb.
+See `DEPLOY_GUIDE.md` for the full click-by-click guide (Render + Vercel). After the frontend is live, set `CORS_ORIGIN` on Render to the frontend URL.
+
+## Project structure
+
+```
+client/   React + Vite frontend (pages, components, Leaflet hospital map)
+server/   Node.js + Express API (routes, controllers, models, services)
+```
+
+## Documentation
+
+- `SRS Report.docx` — Software Requirements Specification (problem statement, requirements, use cases)
+- `SDD report.docx` — Software Design Description (architecture, diagrams, data dictionary, API interfaces, test cases)
+- `DEPLOY_GUIDE.md` — step-by-step deployment guide (Render + Vercel)
+
+Implementation notes: the map uses Leaflet with free OpenStreetMap tiles (OSRM for routing, Nominatim for geocoding) instead of a paid maps API, and SMS reminders run in demo mode through a pluggable provider because Twilio trial accounts are not available in Pakistan — a local SMS gateway can be connected later without changing the booking code.
+
+---
+
+Developed by Muhammad Kamil
